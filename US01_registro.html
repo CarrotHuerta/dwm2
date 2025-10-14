@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US-01: Registro Usuario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .error-message {
+            display: none;
+            color: red;
+            font-size: 0.8rem;
+            margin-top: -5px;
+            margin-bottom: 5px;
+        }
+        .success-message {
+            display: none;
+            color: green;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <!-- Box Model: margin, padding, border -->
+            <div class="col-md-6" style="margin: 30px; padding: 40px; border: 2px solid black;">
+                <h3>Registro Cliente - Comida India</h3>
+                <form id="registroForm">
+                    <input type="text" id="nombre" class="form-control mb-2" placeholder="Nombre completo" required>
+                    <div class="error-message" id="nombreError">Por favor ingresa un nombre válido</div>
+                    
+                    <input type="email" id="email" class="form-control mb-2" placeholder="Email" required>
+                    <div class="error-message" id="emailError">Por favor ingresa un email válido</div>
+                    
+                    <input type="text" id="rut" class="form-control mb-2" placeholder="RUT" required>
+                    <div class="error-message" id="rutError">RUT inválido (formato: 12345678-9)</div>
+                    
+                    <input type="tel" id="telefono" class="form-control mb-2" placeholder="Teléfono" required>
+                    <div class="error-message" id="telefonoError">Ingresa un número telefónico válido</div>
+                    
+                    <input type="text" id="direccion" class="form-control mb-2" placeholder="Dirección" required>
+                    
+                    <input type="text" id="comuna" class="form-control mb-2" placeholder="Comuna" required>
+                    
+                    <input type="password" id="password" class="form-control mb-2" placeholder="Contraseña" required>
+                    <div class="error-message" id="passwordError">La contraseña debe tener al menos 8 caracteres, incluir una mayúscula y un número</div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="terminos" required>
+                        <label class="form-check-label" for="terminos">Acepto los términos y condiciones</label>
+                    </div>
+
+                    <!-- Flex Model: d-flex justify-content -->
+                    <div class="d-flex justify-content-between">
+                        <button type="button" id="cancelarBtn" class="btn btn-secondary">Cancelar</button>
+                        <button type="submit" id="registrarBtn" class="btn btn-primary">Registrar</button>
+                    </div>
+                    
+                    <div class="success-message" id="registroExitoso">
+                        ¡Registro exitoso! Se ha enviado un correo de confirmación a tu email.
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Grid System Bootstrap -->
+        <div class="row">
+            <div class="col-md-4" style="margin: 10px; padding: 15px; border: 1px solid red;" id="emailInvalidoBox">
+                <p>Error: Email no válido</p>
+            </div>
+            <div class="col-md-4" style="margin: 10px; padding: 15px; border: 1px solid orange;" id="passwordInseguraBox">
+                <p>Error: Contraseña insegura</p>
+            </div>
+            <div class="col-md-4" style="margin: 10px; padding: 15px; border: 1px solid green;" id="correoEnviadoBox">
+                <p>Correo confirmación enviado</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12" style="margin: 15px; padding: 20px; border: 2px solid blue;">
+                <div class="d-flex justify-content-center">
+                    <span>Validación API externa - Activación cuenta</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ocultar los mensajes de estado inicialmente
+            document.getElementById('emailInvalidoBox').style.display = 'none';
+            document.getElementById('passwordInseguraBox').style.display = 'none';
+            document.getElementById('correoEnviadoBox').style.display = 'none';
+            
+            const form = document.getElementById('registroForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const rutInput = document.getElementById('rut');
+            const telefonoInput = document.getElementById('telefono');
+            
+            // Validación en tiempo real del email
+            emailInput.addEventListener('input', function() {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(this.value)) {
+                    document.getElementById('emailError').style.display = 'block';
+                    document.getElementById('emailInvalidoBox').style.display = 'block';
+                } else {
+                    document.getElementById('emailError').style.display = 'none';
+                    document.getElementById('emailInvalidoBox').style.display = 'none';
+                }
+            });
+            
+            // Validación en tiempo real de la contraseña
+            passwordInput.addEventListener('input', function() {
+                const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+                if (!passwordRegex.test(this.value)) {
+                    document.getElementById('passwordError').style.display = 'block';
+                    document.getElementById('passwordInseguraBox').style.display = 'block';
+                } else {
+                    document.getElementById('passwordError').style.display = 'none';
+                    document.getElementById('passwordInseguraBox').style.display = 'none';
+                }
+            });
+            
+            // Validación del RUT
+            rutInput.addEventListener('input', function() {
+                const rutRegex = /^\d{7,8}-[0-9kK]$/;
+                if (!rutRegex.test(this.value)) {
+                    document.getElementById('rutError').style.display = 'block';
+                } else {
+                    document.getElementById('rutError').style.display = 'none';
+                }
+            });
+            
+            // Validación del teléfono
+            telefonoInput.addEventListener('input', function() {
+                const telefonoRegex = /^\+?569?\d{8}$/;
+                if (!telefonoRegex.test(this.value)) {
+                    document.getElementById('telefonoError').style.display = 'block';
+                } else {
+                    document.getElementById('telefonoError').style.display = 'none';
+                }
+            });
+            
+            // Manejo del formulario
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validar todos los campos antes de enviar
+                let formValido = true;
+                
+                if (!emailInput.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                    formValido = false;
+                }
+                
+                if (!passwordInput.value.match(/^(?=.*[A-Z])(?=.*\d).{8,}$/)) {
+                    formValido = false;
+                }
+                
+                if (formValido) {
+                    // Mostrar mensaje de éxito
+                    document.getElementById('registroExitoso').style.display = 'block';
+                    document.getElementById('correoEnviadoBox').style.display = 'block';
+                    
+                    // Reiniciar el formulario después de 3 segundos
+                    setTimeout(function() {
+                        form.reset();
+                        document.getElementById('registroExitoso').style.display = 'none';
+                        // No ocultamos correoEnviadoBox para que se vea que funcionó
+                    }, 3000);
+                }
+            });
+            
+            // Botón cancelar
+            document.getElementById('cancelarBtn').addEventListener('click', function() {
+                form.reset();
+                // Ocultar todos los mensajes de error
+                document.querySelectorAll('.error-message').forEach(function(el) {
+                    el.style.display = 'none';
+                });
+                document.getElementById('registroExitoso').style.display = 'none';
+                document.getElementById('emailInvalidoBox').style.display = 'none';
+                document.getElementById('passwordInseguraBox').style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

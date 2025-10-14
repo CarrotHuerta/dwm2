@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US-03: Menú Comida India</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .menu-item {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .menu-image {
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .category-btn.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .item-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .badge-new {
+            background-color: #28a745;
+            color: white;
+        }
+        .badge-popular {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <h2 class="my-4">Menú Comida India</h2>
+
+        <!-- Flex Model: d-flex justify-content -->
+        <div class="d-flex justify-content-center mb-4" style="padding: 15px; border: 1px solid gray;">
+            <button class="btn btn-primary me-2 category-btn active" data-category="entradas">Entradas</button>
+            <button class="btn btn-outline-primary me-2 category-btn" data-category="currys">Currys</button>
+            <button class="btn btn-outline-primary me-2 category-btn" data-category="naan">Naan</button>
+            <button class="btn btn-outline-primary me-2 category-btn" data-category="postres">Postres</button>
+            <button class="btn btn-outline-primary category-btn" data-category="bebidas">Bebidas</button>
+        </div>
+
+        <!-- Grid System Bootstrap -->
+        <div class="row" id="menuContainer">
+            <!-- Los elementos del menú se cargarán dinámicamente aquí -->
+        </div>
+
+        <div class="row">
+            <div class="col-12" style="margin: 20px; padding: 20px; border: 2px dashed green;">
+                <div class="d-flex justify-content-around">
+                    <span>🌶️ Indicadores Picante</span>
+                    <span>🌿 Vegetariano/Vegano</span>
+                    <span>📸 Imágenes Optimizadas</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Datos de ejemplo para los elementos del menú
+            const menuItems = {
+                entradas: [
+                    {
+                        name: "Samosas",
+                        description: "🌿 Vegano | 🌶️ Suave",
+                        price: "4.500",
+                        image: "https://images.unsplash.com/photo-1601050690597-df0568f70950",
+                        available: true,
+                        badge: "popular"
+                    },
+                    {
+                        name: "Pakoras de Verduras",
+                        description: "🌿 Vegano | 🌶️ Suave",
+                        price: "5.000",
+                        image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641",
+                        available: true
+                    },
+                    {
+                        name: "Chicken Tikka",
+                        description: "🌶️ Medio | 🥛 Lácteos",
+                        price: "7.500",
+                        image: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db",
+                        available: true,
+                        badge: "new"
+                    },
+                    {
+                        name: "Pappadum",
+                        description: "🌿 Vegano | 🌾 Gluten",
+                        price: "3.000",
+                        image: "https://images.unsplash.com/photo-1505253758473-96b7015fcd40",
+                        available: false
+                    }
+                ],
+                currys: [
+                    {
+                        name: "Chicken Tikka Masala",
+                        description: "🌶️ Picante | 🥛 Lácteos",
+                        price: "12.500",
+                        image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641",
+                        available: true
+                    },
+                    {
+                        name: "Butter Chicken",
+                        description: "🌶️ Suave | 🥛 Lácteos",
+                        price: "13.000",
+                        image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398",
+                        available: true,
+                        badge: "popular"
+                    },
+                    {
+                        name: "Dal Curry",
+                        description: "🌿 Vegano | 🌶️ Medio",
+                        price: "10.000",
+                        image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe",
+                        available: false
+                    },
+                    {
+                        name: "Palak Paneer",
+                        description: "🌿 Vegetariano | 🌶️ Suave",
+                        price: "11.500",
+                        image: "https://images.unsplash.com/photo-1631292784640-2b24be784d5d",
+                        available: true
+                    }
+                ],
+                naan: [
+                    {
+                        name: "Naan de Ajo",
+                        description: "🥛 Lácteos | 🌾 Gluten",
+                        price: "3.500",
+                        image: "https://images.unsplash.com/photo-1565538810643-b5bdb714032a",
+                        available: true
+                    },
+                    {
+                        name: "Naan con Queso",
+                        description: "🥛 Lácteos | 🌾 Gluten",
+                        price: "4.000",
+                        image: "https://images.unsplash.com/photo-1600628421055-4d30de868b8f",
+                        available: true,
+                        badge: "new"
+                    },
+                    {
+                        name: "Naan Simple",
+                        description: "🥛 Lácteos | 🌾 Gluten",
+                        price: "2.500",
+                        image: "https://images.unsplash.com/photo-1596797038530-2c107229654b",
+                        available: true
+                    }
+                ],
+                postres: [
+                    {
+                        name: "Gulab Jamun",
+                        description: "🥛 Lácteos | 🌰 Nueces",
+                        price: "4.500",
+                        image: "https://images.unsplash.com/photo-1579028024453-35a1e2e28c7d",
+                        available: true
+                    },
+                    {
+                        name: "Kheer",
+                        description: "🥛 Lácteos | 🌰 Nueces",
+                        price: "4.000",
+                        image: "https://images.unsplash.com/photo-1617692855027-33b14f061079",
+                        available: true
+                    }
+                ],
+                bebidas: [
+                    {
+                        name: "Lassi Mango",
+                        description: "🥛 Lácteos | 🥭 Fruta",
+                        price: "4.500",
+                        image: "https://images.unsplash.com/photo-1546173159-315724a31696",
+                        available: true
+                    },
+                    {
+                        name: "Chai",
+                        description: "🥛 Lácteos | ☕ Té",
+                        price: "3.000",
+                        image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f",
+                        available: true
+                    },
+                    {
+                        name: "Agua de Rosas",
+                        description: "🌿 Vegano | 🌹 Floral",
+                        price: "2.500",
+                        image: "https://images.unsplash.com/photo-1560787313-5dff3307e257",
+                        available: false
+                    }
+                ]
+            };
+
+            const menuContainer = document.getElementById('menuContainer');
+            const categoryBtns = document.querySelectorAll('.category-btn');
+            
+            // Función para cargar los elementos del menú según la categoría
+            function loadMenuItems(category) {
+                menuContainer.innerHTML = ''; // Limpiar el contenedor
+                
+                // Obtener los elementos de la categoría seleccionada
+                const items = menuItems[category] || [];
+                
+                // Crear y agregar cada elemento al contenedor
+                items.forEach(item => {
+                    const colDiv = document.createElement('div');
+                    colDiv.className = 'col-lg-3 col-md-6 mb-4';
+                    
+                    // Clase de borde según disponibilidad
+                    const borderColor = item.available ? 'blue' : 'red';
+                    
+                    // Contenido HTML del elemento
+                    colDiv.innerHTML = `
+                        <div class="menu-item position-relative" style="padding: 15px; border: 1px solid ${borderColor};">
+                            ${item.badge ? `<span class="item-badge badge-${item.badge}">${item.badge === 'new' ? 'Nuevo' : 'Popular'}</span>` : ''}
+                            <div class="menu-image" style="background-image: url('${item.image}');"></div>
+                            <h5>${item.name}</h5>
+                            <p>${item.description}</p>
+                            <div class="d-flex justify-content-between">
+                                <span>$${item.price}</span>
+                                ${item.available ? 
+                                    `<button class="btn btn-sm btn-primary view-btn" data-name="${item.name}">Ver</button>` : 
+                                    `<button class="btn btn-sm btn-secondary" disabled>Agotado</button>`}
+                            </div>
+                        </div>
+                    `;
+                    
+                    menuContainer.appendChild(colDiv);
+                });
+                
+                // Agregar eventos a los botones "Ver"
+                document.querySelectorAll('.view-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        alert(`Ver detalles de: ${this.dataset.name}`);
+                        // En una implementación real, esto redireccionaría a la página de detalles
+                    });
+                });
+            }
+            
+            // Cargar la categoría inicial (entradas)
+            loadMenuItems('entradas');
+            
+            // Agregar eventos a los botones de categoría
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Desactivar botón activo anterior
+                    document.querySelector('.category-btn.active').classList.remove('active');
+                    document.querySelector('.category-btn.active').classList.add('btn-outline-primary');
+                    document.querySelector('.category-btn.active').classList.remove('btn-primary');
+                    
+                    // Activar nuevo botón
+                    this.classList.add('active');
+                    this.classList.add('btn-primary');
+                    this.classList.remove('btn-outline-primary');
+                    
+                    // Cargar elementos de la categoría seleccionada
+                    loadMenuItems(this.dataset.category);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US-02: Inicio Sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .login-container {
+            transition: all 0.3s ease;
+        }
+        .login-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb !important;
+        }
+        .login-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb !important;
+        }
+        .status-message {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .user-panel {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #28a745;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <!-- Box Model: margin, padding, border -->
+            <div class="col-md-5 login-container" id="loginContainer" style="margin: 50px; padding: 40px; border: 2px solid black;">
+                <h3>Login - Comida India</h3>
+                <form id="loginForm">
+                    <input type="email" id="email" class="form-control mb-3" placeholder="Email" required>
+                    <input type="password" id="password" class="form-control mb-3" placeholder="Contraseña" required>
+
+                    <!-- Flex Model: d-flex justify-content -->
+                    <div class="d-flex justify-content-between mb-3">
+                        <div>
+                            <input type="checkbox" id="remember"> Recordar contraseña
+                        </div>
+                        <a href="#" id="forgotPassword">¿Olvidaste contraseña?</a>
+                    </div>
+
+                    <div class="status-message" id="statusMessage"></div>
+
+                    <div class="d-flex justify-content-center">
+                        <button type="submit" class="btn btn-success w-100" id="loginBtn">Iniciar Sesión</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Usuario logueado panel -->
+        <div class="row justify-content-center">
+            <div class="col-md-5 user-panel" id="userPanel">
+                <h4>¡Bienvenido Usuario!</h4>
+                <div class="d-flex justify-content-between mt-3">
+                    <button class="btn btn-outline-primary" id="profileBtn">Mi Perfil</button>
+                    <button class="btn btn-outline-primary" id="ordersBtn">Pedidos Anteriores</button>
+                    <button class="btn btn-outline-danger" id="logoutBtn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid System Bootstrap -->
+        <div class="row">
+            <div class="col-md-6" id="bloqueadoBox" style="padding: 20px; border: 1px solid red; display: none;">
+                <p><strong>Cuenta temporalmente bloqueada</strong></p>
+                <p>5 intentos fallidos - 15 min</p>
+                <div id="bloqueoCountdown">Tiempo restante: 15:00</div>
+            </div>
+            <div class="col-md-6" id="expiradaBox" style="padding: 20px; border: 1px solid orange; display: none;">
+                <p><strong>Sesión expirada</strong></p>
+                <p>30 min inactividad</p>
+                <div id="expirationTimer">Tiempo de sesión: 30:00</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12" style="margin: 15px; padding: 20px; border: 2px solid green;">
+                <div class="d-flex justify-content-between">
+                    <span>Mi Perfil</span>
+                    <span>Pedidos Anteriores</span>
+                    <span>Opciones Compra</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const loginContainer = document.getElementById('loginContainer');
+            const statusMessage = document.getElementById('statusMessage');
+            const userPanel = document.getElementById('userPanel');
+            const bloqueadoBox = document.getElementById('bloqueadoBox');
+            const expiradaBox = document.getElementById('expiradaBox');
+            const bloqueoCountdown = document.getElementById('bloqueoCountdown');
+            const expirationTimer = document.getElementById('expirationTimer');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const forgotPassword = document.getElementById('forgotPassword');
+            
+            let intentosFallidos = 0;
+            let sesionActiva = false;
+            let expirationInterval;
+            let bloqueoInterval;
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                // Simulamos credenciales correctas
+                if (email === 'usuario@ejemplo.com' && password === 'Password123') {
+                    // Login exitoso
+                    statusMessage.textContent = '¡Inicio de sesión exitoso!';
+                    statusMessage.className = 'status-message status-success';
+                    statusMessage.style.display = 'block';
+                    loginContainer.classList.add('login-success');
+                    intentosFallidos = 0;
+                    
+                    // Mostrar panel de usuario y ocultar login después de un momento
+                    setTimeout(() => {
+                        userPanel.style.display = 'block';
+                        loginContainer.style.display = 'none';
+                        
+                        // Iniciar temporizador de sesión
+                        startSessionTimer();
+                        sesionActiva = true;
+                    }, 1500);
+                    
+                } else {
+                    // Login fallido
+                    intentosFallidos++;
+                    statusMessage.textContent = `Credenciales incorrectas. Intento ${intentosFallidos} de 5.`;
+                    statusMessage.className = 'status-message status-error';
+                    statusMessage.style.display = 'block';
+                    loginContainer.classList.add('login-error');
+                    
+                    // Si hay demasiados intentos fallidos
+                    if (intentosFallidos >= 5) {
+                        bloqueoCuenta();
+                    }
+                    
+                    // Restaurar el estilo después de un momento
+                    setTimeout(() => {
+                        loginContainer.classList.remove('login-error');
+                    }, 3000);
+                }
+            });
+            
+            // Función para bloquear la cuenta
+            function bloqueoCuenta() {
+                document.getElementById('loginBtn').disabled = true;
+                bloqueadoBox.style.display = 'block';
+                
+                // Configurar temporizador de bloqueo (15 minutos)
+                let tiempoRestante = 15 * 60; // 15 minutos en segundos
+                
+                bloqueoInterval = setInterval(() => {
+                    const minutos = Math.floor(tiempoRestante / 60);
+                    const segundos = tiempoRestante % 60;
+                    bloqueoCountdown.textContent = `Tiempo restante: ${minutos}:${segundos < 10 ? '0' : ''}${segundos}`;
+                    
+                    if (tiempoRestante <= 0) {
+                        clearInterval(bloqueoInterval);
+                        bloqueadoBox.style.display = 'none';
+                        document.getElementById('loginBtn').disabled = false;
+                        intentosFallidos = 0;
+                        statusMessage.style.display = 'none';
+                    }
+                    
+                    tiempoRestante--;
+                }, 1000);
+            }
+            
+            // Función para iniciar temporizador de sesión
+            function startSessionTimer() {
+                expiradaBox.style.display = 'block';
+                
+                // Configurar temporizador de sesión (30 minutos)
+                let tiempoSesion = 30 * 60; // 30 minutos en segundos
+                
+                expirationInterval = setInterval(() => {
+                    const minutos = Math.floor(tiempoSesion / 60);
+                    const segundos = tiempoSesion % 60;
+                    expirationTimer.textContent = `Tiempo de sesión: ${minutos}:${segundos < 10 ? '0' : ''}${segundos}`;
+                    
+                    if (tiempoSesion <= 0) {
+                        clearInterval(expirationInterval);
+                        sesionExpirada();
+                    }
+                    
+                    tiempoSesion--;
+                }, 1000);
+            }
+            
+            // Función para manejar sesión expirada
+            function sesionExpirada() {
+                if (sesionActiva) {
+                    userPanel.style.display = 'none';
+                    loginContainer.style.display = 'block';
+                    statusMessage.textContent = 'Su sesión ha expirado por inactividad.';
+                    statusMessage.className = 'status-message status-error';
+                    statusMessage.style.display = 'block';
+                    sesionActiva = false;
+                }
+            }
+            
+            // Botón de cerrar sesión
+            logoutBtn.addEventListener('click', function() {
+                userPanel.style.display = 'none';
+                loginContainer.style.display = 'block';
+                expiradaBox.style.display = 'none';
+                clearInterval(expirationInterval);
+                loginForm.reset();
+                statusMessage.style.display = 'none';
+                sesionActiva = false;
+            });
+            
+            // Enlace de contraseña olvidada
+            forgotPassword.addEventListener('click', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                if (email) {
+                    statusMessage.textContent = `Se ha enviado un correo de recuperación a ${email}`;
+                    statusMessage.className = 'status-message status-success';
+                    statusMessage.style.display = 'block';
+                } else {
+                    statusMessage.textContent = 'Por favor, ingrese su email primero';
+                    statusMessage.className = 'status-message status-error';
+                    statusMessage.style.display = 'block';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
